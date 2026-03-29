@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Docente — Liceo Luis Correa Prieto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --azul:#00447a; --azul2:#003360; --verde:#83b81a; --verde2:#6a9614;
+  --blanco:#fff; --gris:#f4f6f8; --gris2:#e8ecf0; --gris3:#d0d7e0;
+  --texto:#1a2535; --sub:#4a5568;
+  --rojo:#c0392b; --amarillo:#e67e22;
+  --ok:#27ae60; --r:5px; --sw:230px;
+  --sombra:0 2px 10px rgba(0,68,122,.09);
+}
+body.hc {
+  --azul:#000; --verde:#007700; --blanco:#fff;
+  --gris:#fff; --gris2:#ccc; --texto:#000; --sub:#111;
+}
+body.hc .card,.hc table { border:2px solid #000!important; }
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Source Sans 3',sans-serif; background:var(--gris); color:var(--texto); min-height:100vh; }
+
+/* ── LOGIN ── */
+.login-page {
+  min-height:100vh; background:var(--azul);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:1rem;
+}
+.login-brand {
+  text-align:center; color:#fff; margin-bottom:2rem;
+}
+.login-brand .brand-nombre {
+  font-family:'Lora',serif; font-size:1.4rem; font-weight:600;
+}
+.login-brand .brand-sub { font-size:.82rem; opacity:.65; margin-top:.3rem; }
+.login-brand .brand-line {
+  width:50px; height:3px; background:var(--verde);
+  margin:.8rem auto 0;
+}
+.login-box {
+  background:#fff; border-radius:var(--r); padding:2.2rem;
+  width:100%; max-width:340px; box-shadow:0 8px 32px rgba(0,0,0,.25);
+}
+.login-box h2 { font-family:'Lora',serif; font-size:1.2rem; color:var(--azul); margin-bottom:.3rem; }
+.login-box p  { font-size:.8rem; color:var(--sub); margin-bottom:1.2rem; }
+
+/* ── APP ── */
+.app { display:none; min-height:100vh; }
+.app.on { display:flex; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width:var(--sw); min-height:100vh;
+  background:var(--azul); color:#fff;
+  display:flex; flex-direction:column; flex-shrink:0;
+}
+.sb-logo {
+  padding:1rem 1rem .8rem;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex; align-items:center; gap:.7rem;
+}
+.sb-logo-mark {
+  width:36px; height:36px; background:var(--verde);
+  border-radius:4px; display:flex; align-items:center; justify-content:center;
+  font-family:'Lora',serif; font-weight:700; font-size:.95rem; flex-shrink:0;
+}
+.sb-logo-text .sb-nombre { font-family:'Lora',serif; font-size:.82rem; line-height:1.2; }
+.sb-logo-text .sb-sub    { font-size:.65rem; opacity:.5; margin-top:.1rem; }
+
+.sb-section-label {
+  font-size:.62rem; text-transform:uppercase; letter-spacing:.1em;
+  opacity:.4; padding:.9rem 1.1rem .3rem;
+}
+.nav { flex:1; padding:.3rem 0; }
+.ni {
+  display:flex; align-items:center; gap:.65rem;
+  padding:.65rem 1.1rem; cursor:pointer; font-size:.86rem; font-weight:500;
+  transition:background .12s; border-left:3px solid transparent;
+}
+.ni:hover  { background:rgba(255,255,255,.07); }
+.ni.active { background:rgba(255,255,255,.14); border-left-color:var(--verde); }
+.ni-icon   { width:1.1rem; text-align:center; }
+
+.sb-foot {
+  padding:.8rem 1.1rem;
+  border-top:1px solid rgba(255,255,255,.08);
+  font-size:.68rem; opacity:.35;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.btn-hc-sb {
+  background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2);
+  border-radius:3px; color:#fff; font-size:.65rem; padding:.2rem .5rem;
+  cursor:pointer; font-family:inherit;
+}
+.btn-hc-sb:hover { background:rgba(255,255,255,.22); }
+
+/* ── MAIN ── */
+.main { flex:1; padding:1.8rem 2rem; overflow-y:auto; min-width:0; }
+
+/* ── SECTIONS ── */
+.sec { display:none; animation:fi .2s ease both; }
+.sec.on { display:block; }
+@keyframes fi { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+.sec-hdr {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:1.4rem; flex-wrap:wrap; gap:.5rem;
+}
+.sec-hdr h2 { font-family:'Lora',serif; font-size:1.45rem; color:var(--azul); }
+.sec-hdr-r { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+
+/* ── INPUTS ── */
+label { display:block; font-size:.72rem; font-weight:600;
+        text-transform:uppercase; letter-spacing:.05em; color:var(--sub); margin-bottom:.3rem; }
+input[type="text"], input[type="number"], input[type="password"],
+select, textarea {
+  width:100%; padding:.62rem .9rem; border:1.5px solid var(--gris3); border-radius:var(--r);
+  font-family:inherit; font-size:.87rem; background:var(--gris); color:var(--texto);
+  transition:border-color .15s;
+}
+input:focus, select:focus, textarea:focus { outline:none; border-color:var(--azul); }
+textarea { resize:vertical; min-height:100px; }
+.fg { margin-bottom:.85rem; }
+.fr { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+
+/* ── BOTONES ── */
+.btn {
+  display:inline-flex; align-items:center; gap:.35rem;
+  padding:.57rem 1.15rem; border:none; border-radius:var(--r);
+  font-family:inherit; font-size:.83rem; font-weight:600;
+  cursor:pointer; transition:all .12s;
+}
+.btn-p   { background:var(--azul);  color:#fff; }
+.btn-p:hover   { background:var(--azul2); }
+.btn-v   { background:var(--verde); color:#fff; }
+.btn-v:hover   { background:var(--verde2); }
+.btn-d   { background:var(--rojo);  color:#fff; }
+.btn-d:hover   { background:#a93226; }
+.btn-b   { background:#2980b9;      color:#fff; }
+.btn-b:hover   { background:#2471a3; }
+.btn-g {
+  background:transparent; color:var(--azul);
+  border:1.5px solid var(--azul);
+}
+.btn-g:hover { background:var(--gris); }
+.btn-w { background:var(--amarillo); color:#fff; }
+.btn-sm { padding:.32rem .75rem; font-size:.76rem; }
+.btn:disabled { background:#bbb; cursor:not-allowed; }
+
+/* ── CARDS ── */
+.card {
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  padding:1.3rem; box-shadow:var(--sombra); margin-bottom:1rem;
+}
+.card-t {
+  font-family:'Lora',serif; font-size:1rem;
+  color:var(--azul); margin-bottom:.9rem;
+  display:flex; align-items:center; justify-content:space-between;
+}
+
+/* Stat cards */
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.85rem; margin-bottom:1.1rem; }
+.stat-card {
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  padding:1rem; text-align:center; box-shadow:var(--sombra);
+}
+.stat-n   { font-family:'Lora',serif; font-size:2rem; color:var(--azul); line-height:1; }
+.stat-lbl { font-size:.68rem; color:var(--sub); text-transform:uppercase; margin-top:.2rem; }
+
+/* ── TABLAS ── */
+.tw { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:.83rem; }
+th {
+  background:var(--azul); color:#fff; padding:.52rem .82rem;
+  text-align:left; font-size:.7rem; text-transform:uppercase; letter-spacing:.05em;
+}
+td { padding:.62rem .82rem; border-bottom:1px solid var(--gris2); vertical-align:middle; }
+tr:last-child td { border-bottom:none; }
+tr:hover td { background:var(--gris); }
+
+/* Toggle */
+.tgl { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; font-size:.78rem; font-weight:600; }
+.tgl-t { width:38px; height:21px; background:#ccc; border-radius:11px; position:relative; transition:background .16s; }
+.tgl-t.on { background:var(--verde); }
+.tgl-k { position:absolute; top:3px; left:3px; width:15px; height:15px; background:#fff; border-radius:50%; transition:left .16s; }
+.tgl-t.on .tgl-k { left:20px; }
+
+/* Badges */
+.badge {
+  display:inline-block; padding:.1rem .5rem; border-radius:999px;
+  font-size:.67rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em;
+}
+.badge-ok  { background:#d4efdf; color:#1a6335; }
+.badge-off { background:#eee; color:#777; }
+.badge-sk  { background:#eef4fb; color:var(--azul); }
+.badge-warn { background:#fdebd0; color:#7d3c0a; }
+
+/* Semáforo */
+.semaforo-v { color:var(--ok); font-weight:700; }
+.semaforo-a { color:var(--amarillo); font-weight:700; }
+.semaforo-r { color:var(--rojo); font-weight:700; }
+
+/* ── MODALES ── */
+.overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,.52); z-index:200;
+  align-items:center; justify-content:center; padding:1rem;
+}
+.overlay.open { display:flex; }
+.modal {
+  background:#fff; border-radius:var(--r);
+  width:100%; max-width:620px; max-height:92vh; overflow-y:auto;
+  padding:2rem; box-shadow:0 8px 40px rgba(0,0,0,.2);
+}
+.modal h3 { font-family:'Lora',serif; font-size:1.2rem; color:var(--azul); margin-bottom:1rem; }
+.modal-ft { display:flex; gap:.65rem; margin-top:1.2rem; }
+
+/* Mensajes */
+.msg { padding:.52rem .82rem; border-radius:var(--r); font-size:.8rem; margin-top:.6rem; display:none; }
+.msg.ok  { background:#d4efdf; color:#1a6335; display:block; }
+.msg.err { background:#fadbd8; color:#7b241c; display:block; }
+
+/* Preguntas lista */
+.pi { background:var(--gris); border:1px solid var(--gris2); border-radius:var(--r); padding:.85rem; margin-bottom:.6rem; }
+.pi-hdr { display:flex; align-items:flex-start; justify-content:space-between; gap:.7rem; }
+.pi-txt { font-weight:500; font-size:.84rem; }
+.pi-acts { display:flex; gap:.3rem; flex-shrink:0; }
+
+/* Import */
+.file-drop {
+  border:2px dashed var(--gris3); border-radius:var(--r); padding:1.4rem;
+  text-align:center; cursor:pointer; transition:border-color .15s;
+}
+.file-drop:hover { border-color:var(--azul); }
+.file-drop input { display:none; }
+
+/* Chart wrap */
+.chart-wrap { position:relative; height:300px; margin-top:.8rem; }
+
+/* Toggle gráfico/tabla */
+.view-toggle {
+  display:flex; border:1.5px solid var(--azul); border-radius:var(--r); overflow:hidden;
+}
+.view-toggle button {
+  padding:.35rem .9rem; border:none; font-family:inherit;
+  font-size:.78rem; font-weight:600; cursor:pointer;
+  background:transparent; color:var(--azul); transition:all .12s;
+}
+.view-toggle button.active { background:var(--azul); color:#fff; }
+
+/* Prog toggle */
+.prog-toggle {
+  display:flex; border:1.5px solid var(--azul); border-radius:var(--r); overflow:hidden;
+}
+.prog-toggle button {
+  padding:.38rem 1rem; border:none; font-family:inherit;
+  font-size:.8rem; font-weight:600; cursor:pointer;
+  background:transparent; color:var(--azul); transition:all .12s;
+}
+.prog-toggle button.active { background:var(--azul); color:#fff; }
+
+/* Rank bar */
+.rank-item { display:flex; align-items:center; gap:.8rem; padding:.5rem 0; border-bottom:1px solid var(--gris2); font-size:.82rem; }
+.rank-item:last-child { border-bottom:none; }
+.rank-bar-w { flex:1; }
+.rank-bar { height:7px; background:var(--gris2); border-radius:3px; overflow:hidden; }
+.rank-bar-f { height:100%; background:var(--azul); border-radius:3px; transition:width .4s; }
+
+/* Ficha alumno */
+.alumno-ficha { background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r); padding:1.1rem; }
+.alumno-hdr { display:flex; align-items:center; gap:.9rem; margin-bottom:1rem; padding-bottom:.9rem; border-bottom:1px solid var(--gris2); }
+.alumno-av {
+  width:44px; height:44px; background:var(--azul); color:#fff;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:'Lora',serif; font-size:1.1rem; flex-shrink:0;
+}
+.alumno-inf h3 { font-family:'Lora',serif; font-size:1rem; color:var(--azul); }
+.alumno-inf p  { font-size:.78rem; color:var(--sub); }
+
+.hab-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:.7rem; margin-top:.9rem; }
+.hab-card {
+  background:var(--gris); border:1px solid var(--gris2); border-radius:var(--r); padding:.8rem;
+  border-left:4px solid var(--azul);
+}
+.hab-card.sem-v { border-left-color:var(--ok); }
+.hab-card.sem-a { border-left-color:var(--amarillo); }
+.hab-card.sem-r { border-left-color:var(--rojo); }
+.hab-name { font-size:.68rem; font-weight:600; color:var(--sub); text-transform:uppercase; letter-spacing:.04em; margin-bottom:.35rem; }
+.hab-pct  { font-family:'Lora',serif; font-size:1.5rem; line-height:1; }
+.hab-trend { font-size:.72rem; margin-top:.2rem; }
+.trend-u { color:var(--ok); }
+.trend-d { color:var(--rojo); }
+.trend-e { color:var(--sub); }
+
+/* Estudiantes expandible */
+.curso-row { cursor:pointer; }
+.curso-row:hover td { background:var(--gris)!important; }
+.est-subtable { display:none; background:#fafbfc; }
+.est-subtable.open { display:table-row-group; }
+.est-subtable td { padding:.45rem .82rem .45rem 2rem; font-size:.8rem; border-bottom:1px solid var(--gris2); }
+
+/* Biblioteca tarjetas */
+.bib-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; }
+.bib-card {
+  background:var(--blanco); border:1px solid var(--gris2); border-radius:var(--r);
+  box-shadow:var(--sombra); overflow:hidden; transition:box-shadow .15s;
+}
+.bib-card:hover { box-shadow:0 4px 16px rgba(0,68,122,.14); }
+.bib-card-header {
+  background:var(--azul); color:#fff;
+  padding:.85rem 1rem;
+}
+.bib-card-titulo { font-family:'Lora',serif; font-size:.95rem; font-weight:600; line-height:1.3; }
+.bib-card-meta   { font-size:.72rem; opacity:.7; margin-top:.3rem; }
+.bib-card-body   { padding:.9rem 1rem; }
+.bib-tag {
+  display:inline-block; background:var(--gris); border:1px solid var(--gris2);
+  border-radius:999px; font-size:.67rem; padding:.1rem .5rem; margin:.15rem .15rem 0 0;
+}
+.bib-card-footer {
+  padding:.6rem 1rem; border-top:1px solid var(--gris2);
+  display:flex; gap:.4rem; flex-wrap:wrap; align-items:center;
+}
+.bib-resultado {
+  font-size:.75rem; font-weight:600; margin-right:auto;
+}
+
+/* Alerta */
+.alert-item {
+  display:flex; align-items:center; gap:.7rem;
+  padding:.55rem .85rem; border-left:3px solid var(--rojo);
+  background:#fff5f5; border-radius:0 var(--r) var(--r) 0; margin-bottom:.4rem;
+  font-size:.82rem;
+}
+.alert-icon { font-size:1rem; }
+
+/* Meta line */
+.meta-row { display:flex; align-items:center; gap:.6rem; margin-bottom:.8rem; }
+.meta-row label { margin:0; white-space:nowrap; }
+.meta-row input { width:70px; text-align:center; }
+
+/* Loading */
+.loading-overlay { display:none; position:fixed; inset:0; background:rgba(255,255,255,.8); z-index:300; align-items:center; justify-content:center; flex-direction:column; gap:.75rem; }
+.loading-overlay.on { display:flex; }
+.spin-big { width:38px; height:38px; border:4px solid var(--gris2); border-top-color:var(--azul); border-radius:50%; animation:rot .7s linear infinite; }
+@keyframes rot { to{transform:rotate(360deg)} }
+.loading-txt { font-size:.85rem; color:var(--sub); }
+
+.loading-inline { text-align:center; padding:2rem; color:var(--sub); font-size:.88rem; }
+
+/* Imagen preview */
+.img-preview { max-width:100%; max-height:160px; object-fit:contain; border-radius:var(--r); margin-top:.5rem; border:1px solid var(--gris2); display:none; }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="gl-loading">
+  <div class="spin-big"></div>
+  <div class="loading-txt" id="gl-txt">Cargando…</div>
+</div>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div class="login-page" id="login-page">
+  <div class="login-brand">
+    <div class="brand-nombre">Liceo Comercial Luis Correa Prieto</div>
+    <div class="brand-sub">Fundación Educacional Comeduc · Panel Docente</div>
+    <div class="brand-line"></div>
+  </div>
+  <div class="login-box">
+    <h2>🔐 Acceso docente</h2>
+    <p>Ingresa tu contraseña para continuar</p>
+    <div class="fg"><label>Contraseña</label>
+      <input type="password" id="inp-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="msg" id="login-msg"></div>
+    <button class="btn btn-p" onclick="doLogin()" style="width:100%;padding:.75rem;margin-top:.4rem">
+      Ingresar →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div class="app" id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">LCP</div>
+      <div class="sb-logo-text">
+        <div class="sb-nombre">Luis Correa Prieto</div>
+        <div class="sb-sub">Panel Docente v3.0</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="sb-section-label">Principal</div>
+      <div class="ni active" data-sec="dashboard"><span class="ni-icon">🏠</span> Dashboard</div>
+      <div class="sb-section-label">Configuración</div>
+      <div class="ni" data-sec="cursos">    <span class="ni-icon">🏫</span> Cursos</div>
+      <div class="ni" data-sec="controles"> <span class="ni-icon">📋</span> Controles</div>
+      <div class="ni" data-sec="preguntas"> <span class="ni-icon">❓</span> Preguntas</div>
+      <div class="ni" data-sec="biblioteca"><span class="ni-icon">📚</span> Biblioteca</div>
+      <div class="sb-section-label">Análisis</div>
+      <div class="ni" data-sec="resultados"> <span class="ni-icon">📊</span> Resultados</div>
+      <div class="ni" data-sec="progresion"> <span class="ni-icon">📈</span> Progresión</div>
+    </nav>
+    <div class="sb-foot">
+      <span>v3.0 — Comeduc</span>
+      <button class="btn-hc-sb" onclick="toggleHC()">◑ HC</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ══ DASHBOARD ══ -->
+    <section class="sec on" id="sec-dashboard">
+      <div class="sec-hdr">
+        <h2>🏠 Dashboard</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="cargarDashboard()">↻ Actualizar</button>
+        </div>
+      </div>
+
+      <!-- Stats globales -->
+      <div class="stats-row" id="dash-stats"></div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <!-- Controles activos -->
+        <div class="card">
+          <div class="card-t">⚡ Controles activos ahora</div>
+          <div id="dash-activos"><div class="loading-inline">Cargando…</div></div>
+        </div>
+        <!-- Actividad reciente -->
+        <div class="card">
+          <div class="card-t">🕐 Actividad reciente (24h)</div>
+          <div id="dash-reciente" style="max-height:220px;overflow-y:auto"></div>
+        </div>
+      </div>
+
+      <!-- Resumen por curso -->
+      <div class="card">
+        <div class="card-t">📚 Resumen por curso</div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Curso</th><th>Controles rendidos</th><th>Estudiantes</th><th>Promedio global</th><th>Comprensión</th><th>Localizar</th><th>Inferir</th><th>Reflexionar</th></tr></thead>
+            <tbody id="tb-resumen-cursos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alertas -->
+      <div class="card" id="dash-alertas-card" style="display:none">
+        <div class="card-t">⚠️ Alertas — Estudiantes con logro &lt;50% en control activo</div>
+        <div id="dash-alertas"></div>
+      </div>
+    </section>
+
+    <!-- ══ CURSOS ══ -->
+    <section class="sec" id="sec-cursos">
+      <div class="sec-hdr">
+        <h2>🏫 Cursos y Estudiantes</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="refrescar()">↻ Actualizar</button>
+          <button class="btn btn-p" onclick="abrirModalCurso()">+ Nuevo curso</button>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:.8rem;color:var(--sub);margin-bottom:.9rem">
+          Haz clic en un curso para ver y gestionar sus estudiantes.
+        </p>
+        <div class="tw">
+          <table id="tabla-cursos">
+            <thead><tr><th>Curso</th><th>Controles activos</th><th>Estudiantes registrados</th><th>Acciones</th></tr></thead>
+            <tbody id="tb-cursos"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ CONTROLES ══ -->
+    <section class="sec" id="sec-controles">
+      <div class="sec-hdr">
+        <h2>📋 Controles</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="refrescar()">↻ Actualizar</button>
+          <button class="btn btn-p" onclick="abrirModalCtrl()">+ Nuevo control</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tw">
+          <table>
+            <thead><tr><th>Nombre</th><th>Cursos</th><th>Tiempo</th><th>Preguntas</th><th>Imagen</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="tb-controles"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ PREGUNTAS ══ -->
+    <section class="sec" id="sec-preguntas">
+      <div class="sec-hdr"><h2>❓ Preguntas</h2></div>
+      <div class="card">
+        <div class="fg" style="margin:0">
+          <label>Selecciona un control</label>
+          <select id="sel-ctrl-preg" onchange="verPreguntas()">
+            <option value="">— Elige un control —</option>
+          </select>
+        </div>
+      </div>
+      <div id="area-pregs" style="display:none">
+        <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
+          <button class="btn btn-p" onclick="abrirModalPreg()">+ Nueva pregunta</button>
+          <button class="btn btn-b" onclick="abrirModalImport()">⬆ Importar CSV</button>
+        </div>
+        <div id="lista-pregs"></div>
+      </div>
+    </section>
+
+    <!-- ══ BIBLIOTECA ══ -->
+    <section class="sec" id="sec-biblioteca">
+      <div class="sec-hdr">
+        <h2>📚 Biblioteca de Textos</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="cargarBiblioteca()">↻ Actualizar</button>
+          <button class="btn btn-w btn-sm" onclick="abrirModalGeneros()">⚙ Géneros</button>
+        </div>
+      </div>
+      <!-- Filtros -->
+      <div class="card" style="padding:.9rem 1.1rem;margin-bottom:1rem">
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end">
+          <div style="flex:1;min-width:180px">
+            <label>Buscar</label>
+            <input type="text" id="bib-search" placeholder="Título, autor…" oninput="filtrarBib()">
+          </div>
+          <div>
+            <label>Género</label>
+            <select id="bib-genero" onchange="filtrarBib()">
+              <option value="">Todos</option>
+            </select>
+          </div>
+          <div>
+            <label>Dificultad</label>
+            <select id="bib-dificultad" onchange="filtrarBib()">
+              <option value="">Todas</option>
+              <option>Básico</option>
+              <option>Intermedio</option>
+              <option>Avanzado</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="bib-grid" id="bib-grid"></div>
+      <p id="bib-empty" style="color:var(--sub);font-size:.88rem;display:none">
+        No hay textos en la biblioteca. Se agregan automáticamente al crear un control con texto de lectura.
+      </p>
+    </section>
+
+    <!-- ══ RESULTADOS ══ -->
+    <section class="sec" id="sec-resultados">
+      <div class="sec-hdr">
+        <h2>📊 Resultados</h2>
+        <div class="sec-hdr-r">
+          <button class="btn btn-g btn-sm" onclick="cargarResultados()">↻ Actualizar</button>
+          <button class="btn btn-v btn-sm" onclick="exportarExcel()">⬇ Exportar Excel</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:.9rem 1.1rem">
+        <div class="fr">
+          <div class="fg" style="margin:0">
+            <label>Control</label>
+            <select id="sel-ctrl-res" onchange="cargarResultados()">
+              <option value="">— Todos —</option>
+            </select>
+          </div>
+          <div class="fg" style="margin:0">
+            <label>Curso</label>
+            <select id="sel-curso-res" onchange="cargarResultados()">
+              <option value="">— Todos —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="res-area"></div>
+      <p id="res-empty" style="color:var(--sub);font-size:.88rem">Selecciona un filtro para ver resultados.</p>
+    </section>
+
+    <!-- ══ PROGRESIÓN ══ -->
+    <section class="sec" id="sec-progresion">
+      <div class="sec-hdr">
+        <h2>📈 Progresión</h2>
+        <button class="btn btn-g btn-sm" onclick="cargarProgresion()">↻ Actualizar</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:.9rem;margin-bottom:1.1rem;flex-wrap:wrap">
+        <div class="prog-toggle">
+          <button class="active" id="tog-curso" onclick="toggleProg('curso')">Por curso</button>
+          <button id="tog-est" onclick="toggleProg('est')">Por estudiante</button>
+        </div>
+        <select id="sel-curso-prog" onchange="onCursoProgChange()" style="width:200px;margin:0">
+          <option value="">— Selecciona curso —</option>
+        </select>
+        <select id="sel-est-prog" onchange="cargarProgresion()" style="width:220px;margin:0;display:none">
+          <option value="">— Selecciona estudiante —</option>
+        </select>
+      </div>
+
+      <!-- Meta configurable -->
+      <div class="meta-row">
+        <label>Meta de logro (%):</label>
+        <input type="number" id="meta-pct" value="60" min="0" max="100" onchange="rehacerGraficos()">
+        <span style="font-size:.78rem;color:var(--sub)">Se muestra como línea de referencia en los gráficos</span>
+      </div>
+
+      <!-- Vista CURSO -->
+      <div id="vista-curso">
+        <div class="card">
+          <div class="card-t">
+            <span>Evolución de habilidades</span>
+            <div class="view-toggle">
+              <button class="active" onclick="setViewCurso('chart',this)">Gráfico</button>
+              <button onclick="setViewCurso('tabla',this)">Tabla</button>
+            </div>
+          </div>
+          <div id="vcurso-chart"><div class="chart-wrap"><canvas id="chart-curso"></canvas></div></div>
+          <div id="vcurso-tabla" style="display:none"></div>
+        </div>
+        <div class="card">
+          <div class="card-t">Participación por control</div>
+          <div id="participacion-curso"></div>
+        </div>
+      </div>
+
+      <!-- Vista ESTUDIANTE -->
+      <div id="vista-est" style="display:none">
+        <div id="ficha-alumno"></div>
+        <div class="card" style="margin-top:.9rem">
+          <div class="card-t">
+            <span>Evolución individual vs. promedio del curso</span>
+            <div class="view-toggle">
+              <button class="active" onclick="setViewEst('chart',this)">Gráfico</button>
+              <button onclick="setViewEst('tabla',this)">Tabla</button>
+            </div>
+          </div>
+          <div id="vest-chart"><div class="chart-wrap"><canvas id="chart-est"></canvas></div></div>
+          <div id="vest-tabla" style="display:none"></div>
+        </div>
+        <div class="card" style="margin-top:.9rem">
+          <div class="card-t">Semáforo de habilidades — último control</div>
+          <div class="hab-grid" id="hab-grid-est"></div>
+        </div>
+      </div>
+
+      <p id="prog-empty" style="color:var(--sub);font-size:.88rem;margin-top:.9rem">Selecciona un curso para ver la progresión.</p>
+    </section>
+
+  </main>
+</div>
+
+<!-- ════════════ MODALES ════════════ -->
+
+<!-- Curso -->
+<div class="overlay" id="modal-curso">
+  <div class="modal">
+    <h3 id="mc-t">Nuevo curso</h3>
+    <div class="fg"><label>Nombre del curso</label>
+      <input type="text" id="mc-nombre" placeholder="Ej: 1° Medio A"></div>
+    <input type="hidden" id="mc-orig">
+    <div class="msg" id="mc-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-curso')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarCurso()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editar estudiante -->
+<div class="overlay" id="modal-est">
+  <div class="modal">
+    <h3 id="me-t">Editar estudiante</h3>
+    <input type="hidden" id="me-orig-nombre">
+    <input type="hidden" id="me-orig-apellido">
+    <input type="hidden" id="me-orig-curso">
+    <div class="fr">
+      <div class="fg"><label>Nombre</label><input type="text" id="me-nombre"></div>
+      <div class="fg"><label>Apellido</label><input type="text" id="me-apellido"></div>
+    </div>
+    <div class="fg"><label>Curso</label><select id="me-curso"></select></div>
+    <p style="font-size:.78rem;color:var(--sub);margin-top:.4rem">
+      ⚠ Esto actualizará TODAS las respuestas registradas de este estudiante.
+    </p>
+    <div class="msg" id="me-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-est')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarEstudiante()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- Agregar estudiante manual -->
+<div class="overlay" id="modal-est-nuevo">
+  <div class="modal">
+    <h3>Registrar ausencia / agregar estudiante</h3>
+    <div class="fr">
+      <div class="fg"><label>Nombre</label><input type="text" id="men-nombre"></div>
+      <div class="fg"><label>Apellido</label><input type="text" id="men-apellido"></div>
+    </div>
+    <div class="fg"><label>Curso</label><select id="men-curso"></select></div>
+    <div class="fg"><label>Control (opcional)</label><select id="men-ctrl"><option value="">— Ninguno —</option></select></div>
+    <p style="font-size:.78rem;color:var(--sub);margin-top:.4rem">
+      Se registrará como "Ausente" en el control seleccionado.
+    </p>
+    <div class="msg" id="men-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-est-nuevo')">Cancelar</button>
+      <button class="btn btn-p" onclick="agregarEstudianteManual()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Control -->
+<div class="overlay" id="modal-ctrl">
+  <div class="modal">
+    <h3 id="mct-t">Nuevo control</h3>
+    <input type="hidden" id="mct-id">
+    <div class="fg"><label>Nombre del control</label>
+      <input type="text" id="mct-nombre" placeholder="Ej: Control N°1 — La Odisea"></div>
+    <div class="fg">
+      <label>Cursos que rinden este control</label>
+      <select id="mct-cursos" multiple size="4" style="min-height:88px"></select>
+      <small style="font-size:.7rem;color:var(--sub)">Ctrl/Cmd para seleccionar varios</small>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Tiempo (minutos)</label>
+        <input type="number" id="mct-tiempo" value="15" min="1" max="180"></div>
+      <div class="fg"><label>Al acabar el tiempo</label>
+        <select id="mct-forzar">
+          <option value="true">Enviar automáticamente</option>
+          <option value="false">Ofrecer 5 min extra</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Título del texto</label>
+      <input type="text" id="mct-titulo" placeholder="Ej: «El principito» — Antoine de Saint-Exupéry"></div>
+    <div class="fg">
+      <label>Texto de lectura</label>
+      <textarea id="mct-texto" rows="8" placeholder="Pega aquí el fragmento o texto completo…"></textarea>
+    </div>
+    <div class="fg">
+      <label>Imagen de portada (opcional, máx. ~500 KB)</label>
+      <input type="file" id="mct-img-file" accept="image/*" onchange="previewImg(this)"
+             style="background:#fff;padding:.4rem">
+      <img class="img-preview" id="mct-img-preview" alt="Vista previa">
+      <input type="hidden" id="mct-img-b64">
+      <small style="font-size:.7rem;color:var(--sub)">
+        El estudiante puede mostrarla u ocultarla durante el control.
+      </small>
+    </div>
+    <div class="msg" id="mct-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-ctrl')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarCtrl()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pregunta -->
+<div class="overlay" id="modal-preg">
+  <div class="modal">
+    <h3 id="mp-t">Nueva pregunta</h3>
+    <input type="hidden" id="mp-id">
+    <div class="fr">
+      <div class="fg"><label>Tipo</label>
+        <select id="mp-tipo" onchange="updFormPreg()">
+          <option value="alternativa">Alternativas (A–D)</option>
+          <option value="verdadero_falso">Verdadero / Falso</option>
+        </select>
+      </div>
+      <div class="fg"><label>Habilidad</label>
+        <select id="mp-hab">
+          <option>Comprensión global</option>
+          <option>Localizar información explícita</option>
+          <option>Inferir e interpretar información implícita</option>
+          <option>Reflexionar sobre el contenido y forma del texto</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg"><label>Enunciado</label>
+      <textarea id="mp-texto" rows="3" placeholder="Escribe el enunciado…"></textarea></div>
+    <div id="fp-alt">
+      <div class="fr">
+        <div class="fg"><label>Opción A</label><input type="text" id="mp-opA"></div>
+        <div class="fg"><label>Opción B</label><input type="text" id="mp-opB"></div>
+        <div class="fg"><label>Opción C</label><input type="text" id="mp-opC"></div>
+        <div class="fg"><label>Opción D</label><input type="text" id="mp-opD"></div>
+      </div>
+      <div class="fg"><label>Respuesta correcta</label>
+        <select id="mp-calt"><option>A</option><option>B</option><option>C</option><option>D</option></select></div>
+    </div>
+    <div id="fp-vf" style="display:none">
+      <div class="fg"><label>Respuesta correcta</label>
+        <select id="mp-cvf"><option value="V">Verdadero</option><option value="F">Falso</option></select></div>
+    </div>
+    <div class="msg" id="mp-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-preg')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarPreg()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import CSV -->
+<div class="overlay" id="modal-import">
+  <div class="modal">
+    <h3>⬆ Importar preguntas desde CSV</h3>
+    <button class="btn btn-g" onclick="dlPlantilla()" style="margin-bottom:.9rem">⬇ Plantilla CSV</button>
+    <div class="file-drop" onclick="document.getElementById('f-csv').click()">
+      <input type="file" id="f-csv" accept=".csv" onchange="parsearCSV(this)">
+      <div style="font-size:1.6rem">📂</div>
+      <p style="font-size:.84rem;margin-top:.3rem">Haz clic o arrastra tu .CSV</p>
+    </div>
+    <div id="import-prev" style="display:none;margin-top:.8rem">
+      <p style="font-size:.8rem;font-weight:600" id="import-prev-t"></p>
+      <div class="tw" style="margin-top:.4rem;max-height:160px;overflow-y:auto">
+        <table><thead><tr><th>#</th><th>Tipo</th><th>Habilidad</th><th>Pregunta</th></tr></thead>
+        <tbody id="tb-prev"></tbody></table>
+      </div>
+    </div>
+    <div class="msg" id="import-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-import')">Cancelar</button>
+      <button class="btn btn-p" id="btn-import-ok" onclick="confirmarImport()" disabled>Importar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ficha biblioteca -->
+<div class="overlay" id="modal-ficha">
+  <div class="modal">
+    <h3 id="mf-t">Ficha del texto</h3>
+    <input type="hidden" id="mf-id">
+    <input type="hidden" id="mf-ctrl-id">
+    <div class="fg"><label>Título</label><input type="text" id="mf-titulo"></div>
+    <div class="fr">
+      <div class="fg"><label>Autor</label><input type="text" id="mf-autor" placeholder="Nombre del autor"></div>
+      <div class="fg"><label>Año</label><input type="text" id="mf-anio" placeholder="Ej: 2001"></div>
+    </div>
+    <div class="fr">
+      <div class="fg"><label>Fuente / Editorial</label><input type="text" id="mf-fuente"></div>
+      <div class="fg"><label>Género</label><select id="mf-genero"></select></div>
+    </div>
+    <div class="fg"><label>Dificultad</label>
+      <select id="mf-dificultad">
+        <option>Básico</option><option selected>Intermedio</option><option>Avanzado</option>
+      </select>
+    </div>
+    <div class="fg"><label>Notas pedagógicas</label>
+      <textarea id="mf-notas" rows="3" placeholder="Temas, contexto, sugerencias de uso…"></textarea></div>
+    <div class="msg" id="mf-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-ficha')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarFicha()">Guardar ficha</button>
+    </div>
+  </div>
+</div>
+
+<!-- Géneros configurables -->
+<div class="overlay" id="modal-generos">
+  <div class="modal">
+    <h3>⚙ Configurar géneros literarios</h3>
+    <p style="font-size:.82rem;color:var(--sub);margin-bottom:.8rem">
+      Un género por línea. Los cambios se guardan en tu Google Apps Script.
+    </p>
+    <textarea id="generos-txt" rows="8"></textarea>
+    <div class="msg" id="generos-msg"></div>
+    <div class="modal-ft">
+      <button class="btn btn-g" onclick="cerrar('modal-generos')">Cancelar</button>
+      <button class="btn btn-p" onclick="guardarGeneros()">Guardar géneros</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxqTbvtO3gndiUzRcoiBOtv-4VuNILjJzlxvk-HATSJZhJyjgaB9HgmRL5vXsv_OEbA/exec";
+
+// ── ESTADO ───────────────────────────────────────────────────
+let DB = { cursos:[], controles:[], preguntas:[], habilidades:[], generos:[] };
+let estadisticas = {};
+let bibData = [];
+let bibFiltrada = [];
+let ctrlPreg = null;
+let csvData  = [];
+let progMode = 'curso';
+let chartCurso = null, chartEst = null;
+let lastProgData = null;
+let resData = [];
+let viewCurso = 'chart', viewEst = 'chart';
+
+// ── LOGIN ────────────────────────────────────────────────────
+async function doLogin() {
+  const pass = document.getElementById('inp-pass').value;
+  const msg  = document.getElementById('login-msg');
+  msg.className = 'msg';
+  try {
+    const r = await api({ accion:'loginAdmin', password:pass });
+    if (!r.ok) throw new Error(r.error||'Contraseña incorrecta');
+    document.getElementById('login-page').style.display = 'none';
+    document.getElementById('app').classList.add('on');
+    await init();
+  } catch(e) { msg.textContent=e.message; msg.className='msg err'; }
+}
+document.getElementById('inp-pass').addEventListener('keydown',e=>{ if(e.key==='Enter')doLogin(); });
+
+async function init() {
+  gl(true,'Cargando datos…');
+  await Promise.all([ cargarTodo(), cargarDashboard() ]);
+  gl(false);
+}
+
+// ── NAV ──────────────────────────────────────────────────────
+document.getElementById('nav').addEventListener('click', e => {
+  const item = e.target.closest('.ni');
+  if (!item) return;
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  item.classList.add('active');
+  const sec = item.dataset.sec;
+  document.getElementById('sec-'+sec).classList.add('on');
+  if (sec==='biblioteca') cargarBiblioteca();
+  if (sec==='resultados') cargarResultados();
+  if (sec==='progresion') { document.getElementById('prog-empty').style.display='block'; }
+});
+
+// ── CARGA ────────────────────────────────────────────────────
+async function cargarTodo() {
+  const r = await api({ accion:'cargarTodo' });
+  if (!r.ok) return;
+  DB = { cursos:r.cursos||[], controles:r.controles||[], preguntas:r.preguntas||[],
+         habilidades:r.habilidades||[], generos:r.generos||[] };
+  render();
+}
+
+async function cargarDashboard() {
+  const r = await api({ accion:'obtenerDashboard' });
+  if (!r.ok) return;
+
+  // Stats
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-n">${r.totalCursos}</div><div class="stat-lbl">Cursos</div></div>
+    <div class="stat-card"><div class="stat-n">${r.totalControles}</div><div class="stat-lbl">Controles totales</div></div>
+    <div class="stat-card"><div class="stat-n">${r.activos.length}</div><div class="stat-lbl">Activos ahora</div></div>
+    <div class="stat-card"><div class="stat-n">${r.actividadReciente.length}</div><div class="stat-lbl">Respuestas últimas 24h</div></div>`;
+
+  // Activos
+  const actDiv = document.getElementById('dash-activos');
+  actDiv.innerHTML = r.activos.length
+    ? r.activos.map(c=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--gris2)">
+        <div>
+          <div style="font-weight:600;font-size:.88rem">${c.nombre}</div>
+          <div style="font-size:.75rem;color:var(--sub)">${c.cursosNombres||'—'} · ${c.tiempoMinutos} min</div>
+        </div>
+        <label class="tgl" onclick="toggleCtrl('${c.id}')">
+          <div class="tgl-t on"><div class="tgl-k"></div></div>
+        </label>
+      </div>`).join('')
+    : '<p style="color:var(--sub);font-size:.85rem;padding:.5rem 0">No hay controles activos en este momento.</p>';
+
+  // Actividad reciente
+  const recDiv = document.getElementById('dash-reciente');
+  recDiv.innerHTML = r.actividadReciente.length
+    ? r.actividadReciente.map(a=>{
+        const pct = a.total ? Math.round(a.correctas/a.total*100) : 0;
+        const sem = pct>=70?'semaforo-v':pct>=50?'semaforo-a':'semaforo-r';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:.42rem 0;border-bottom:1px solid var(--gris2);font-size:.8rem">
+          <div>
+            <span style="font-weight:600">${a.apellido||''}, ${a.nombre}</span>
+            <span style="color:var(--sub);margin-left:.4rem">${a.cursoNombre}</span>
+          </div>
+          <span class="${sem}">${pct}%</span>
+        </div>`;
+      }).join('')
+    : '<p style="color:var(--sub);font-size:.85rem;padding:.5rem 0">Sin actividad en las últimas 24 horas.</p>';
+
+  // Resumen cursos
+  document.getElementById('tb-resumen-cursos').innerHTML = r.resumenCursos.map(c=>{
+    const habs = DB.habilidades.map(h => {
+      const v = c.habilidades[h];
+      return v!=null ? `<td>${semTag(v)}</td>` : '<td><span style="color:#ccc">—</span></td>';
+    }).join('');
+    const glo = c.global!=null ? semTag(c.global) : '<span style="color:#ccc">Sin datos</span>';
+    return `<tr>
+      <td><strong>${c.nombre}</strong></td>
+      <td>${c.nControles}</td>
+      <td>${c.nEstudiantes}</td>
+      <td>${glo}</td>
+      ${habs}
+    </tr>`;
+  }).join('');
+
+  // Alertas
+  if (r.alertas.length) {
+    document.getElementById('dash-alertas-card').style.display='block';
+    document.getElementById('dash-alertas').innerHTML = r.alertas.map(a=>`
+      <div class="alert-item">
+        <span class="alert-icon">⚠️</span>
+        <div>
+          <strong>${a.apellido}, ${a.nombre}</strong> — ${a.cursoNombre}
+          <span style="font-size:.75rem;color:var(--sub);margin-left:.4rem">${a.controlNombre}</span>
+        </div>
+        <span class="semaforo-r" style="margin-left:auto">${a.pct}%</span>
+      </div>`).join('');
+  }
+}
+
+async function refrescar() {
+  gl(true,'Actualizando…');
+  await Promise.all([ cargarTodo(), cargarDashboard() ]);
+  gl(false);
+}
+
+// ── RENDER ───────────────────────────────────────────────────
+function render() {
+  renderCursos();
+  renderControles();
+  poblarSelects();
+  poblarGenerosBib();
+}
+
+function semTag(pct) {
+  const cls = pct>=70?'semaforo-v':pct>=50?'semaforo-a':'semaforo-r';
+  const ico = pct>=70?'🟢':pct>=50?'🟡':'🔴';
+  return `<span class="${cls}">${ico} ${pct}%</span>`;
+}
+
+// ── CURSOS ───────────────────────────────────────────────────
+function renderCursos() {
+  const tb = document.getElementById('tb-cursos');
+  if (!DB.cursos.length) {
+    tb.innerHTML='<tr><td colspan="4" style="color:var(--sub)">Sin cursos.</td></tr>';
+    return;
+  }
+  tb.innerHTML = DB.cursos.map(c => {
+    const activos = DB.controles.filter(ct => {
+      const act = ct.activo===true||ct.activo==='TRUE'||ct.activo==='true';
+      return act && String(ct.cursosNombres).split(',').map(s=>s.trim()).includes(c.nombre);
+    }).length;
+    return `
+      <tr class="curso-row" onclick="toggleEstudiantes('${esc(c.nombre)}')">
+        <td>
+          <span style="margin-right:.4rem;font-size:.8rem;color:var(--sub)" id="arr-${esc(c.nombre)}">▶</span>
+          <strong>${c.nombre}</strong>
+        </td>
+        <td>${activos>0?`<span class="badge badge-ok">${activos} activo${activos>1?'s':''}</span>`:'<span class="badge badge-off">Ninguno</span>'}</td>
+        <td id="nest-${esc(c.nombre)}"><span style="color:var(--sub)">—</span></td>
+        <td onclick="event.stopPropagation()">
+          <button class="btn btn-g btn-sm" onclick="editarCurso('${esc(c.nombre)}')">Editar</button>
+          <button class="btn btn-v btn-sm" onclick="abrirAgregarEst('${esc(c.nombre)}')">+ Alumno</button>
+          <button class="btn btn-d btn-sm" onclick="eliminarCurso('${esc(c.nombre)}')">Eliminar</button>
+        </td>
+      </tr>
+      <tbody class="est-subtable" id="sub-${esc(c.nombre)}">
+        <tr><td colspan="4"><span style="color:var(--sub)">Cargando estudiantes…</span></td></tr>
+      </tbody>`;
+  }).join('');
+}
+
+async function toggleEstudiantes(cursoNombre) {
+  const sub = document.getElementById('sub-'+esc(cursoNombre));
+  const arr = document.getElementById('arr-'+esc(cursoNombre));
+  if (sub.classList.contains('open')) {
+    sub.classList.remove('open');
+    arr.textContent='▶'; return;
+  }
+  sub.classList.add('open');
+  arr.textContent='▼';
+
+  const r = await api({ accion:'listarEstudiantes', cursoNombre });
+  const ests = r.estudiantes||[];
+  document.getElementById('nest-'+esc(cursoNombre)).textContent = ests.length;
+
+  if (!ests.length) {
+    sub.innerHTML='<tr><td colspan="4">Sin estudiantes registrados en este curso.</td></tr>';
+    return;
+  }
+  sub.innerHTML = ests.map(e=>`
+    <tr>
+      <td colspan="1" style="padding-left:2.5rem">👤 ${e.apellido}, ${e.nombre}</td>
+      <td style="color:var(--sub)">${e.cursoNombre}</td>
+      <td><span class="badge badge-ok">${e.nControles} control${e.nControles!==1?'es':''}</span></td>
+      <td>
+        <button class="btn btn-g btn-sm" onclick="abrirEditarEst('${esc(e.nombre)}','${esc(e.apellido)}','${esc(e.cursoNombre)}')">Editar</button>
+      </td>
+    </tr>`).join('');
+}
+
+function abrirModalCurso() {
+  document.getElementById('mc-nombre').value='';
+  document.getElementById('mc-orig').value='';
+  document.getElementById('mc-t').textContent='Nuevo curso';
+  document.getElementById('mc-msg').className='msg';
+  abrir('modal-curso');
+}
+function editarCurso(nombre) {
+  document.getElementById('mc-nombre').value=nombre;
+  document.getElementById('mc-orig').value=nombre;
+  document.getElementById('mc-t').textContent='Editar curso';
+  document.getElementById('mc-msg').className='msg';
+  abrir('modal-curso');
+}
+async function guardarCurso() {
+  const nombre=document.getElementById('mc-nombre').value.trim();
+  const orig  =document.getElementById('mc-orig').value;
+  const msg   =document.getElementById('mc-msg');
+  if(!nombre){msg.textContent='Escribe el nombre.';msg.className='msg err';return;}
+  try {
+    const p={accion:'guardarCurso',nombre};
+    if(orig){p.editar=true;p.nombreOriginal=orig;}
+    const r=await api(p);
+    if(!r.ok)throw new Error(r.error);
+    cerrar('modal-curso'); await refrescar();
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+async function eliminarCurso(nombre) {
+  if(!confirm(`¿Eliminar el curso "${nombre}"?`))return;
+  await api({accion:'eliminarCurso',nombre});
+  await refrescar();
+}
+
+// ── ESTUDIANTES ──────────────────────────────────────────────
+function abrirEditarEst(nombre, apellido, cursoNombre) {
+  document.getElementById('me-orig-nombre').value  = nombre;
+  document.getElementById('me-orig-apellido').value= apellido;
+  document.getElementById('me-orig-curso').value   = cursoNombre;
+  document.getElementById('me-nombre').value  = nombre;
+  document.getElementById('me-apellido').value= apellido;
+  const sel=document.getElementById('me-curso');
+  sel.innerHTML=DB.cursos.map(c=>`<option value="${c.nombre}" ${c.nombre===cursoNombre?'selected':''}>${c.nombre}</option>`).join('');
+  document.getElementById('me-t').textContent=`Editar: ${apellido}, ${nombre}`;
+  document.getElementById('me-msg').className='msg';
+  abrir('modal-est');
+}
+async function guardarEstudiante() {
+  const msg=document.getElementById('me-msg');
+  const payload={
+    accion:'editarEstudiante',
+    nombreOriginal:  document.getElementById('me-orig-nombre').value,
+    apellidoOriginal:document.getElementById('me-orig-apellido').value,
+    cursoOriginal:   document.getElementById('me-orig-curso').value,
+    nombre:   document.getElementById('me-nombre').value.trim(),
+    apellido: document.getElementById('me-apellido').value.trim(),
+    cursoNombre: document.getElementById('me-curso').value
+  };
+  try {
+    const r=await api(payload);
+    if(!r.ok)throw new Error(r.error);
+    msg.textContent=`✓ ${r.editadas} registros actualizados.`; msg.className='msg ok';
+    setTimeout(()=>cerrar('modal-est'),1200);
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+function abrirAgregarEst(cursoNombre) {
+  document.getElementById('men-nombre').value='';
+  document.getElementById('men-apellido').value='';
+  const sc=document.getElementById('men-curso');
+  sc.innerHTML=DB.cursos.map(c=>`<option value="${c.nombre}" ${c.nombre===cursoNombre?'selected':''}>${c.nombre}</option>`).join('');
+  const sct=document.getElementById('men-ctrl');
+  sct.innerHTML='<option value="">— Ninguno —</option>'+
+    DB.controles.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  document.getElementById('men-msg').className='msg';
+  abrir('modal-est-nuevo');
+}
+async function agregarEstudianteManual() {
+  const msg=document.getElementById('men-msg');
+  const nombre  =document.getElementById('men-nombre').value.trim();
+  const apellido=document.getElementById('men-apellido').value.trim();
+  const cursoNombre=document.getElementById('men-curso').value;
+  const controlId=document.getElementById('men-ctrl').value;
+  if(!nombre||!apellido||!cursoNombre){msg.textContent='Completa nombre, apellido y curso.';msg.className='msg err';return;}
+  const ctrl=DB.controles.find(c=>c.id===controlId);
+  try {
+    const r=await api({accion:'agregarEstudiante',nombre,apellido,cursoNombre,
+      controlId,controlNombre:ctrl?ctrl.nombre:''});
+    if(!r.ok)throw new Error(r.error);
+    msg.textContent='✓ Estudiante registrado.';msg.className='msg ok';
+    setTimeout(()=>cerrar('modal-est-nuevo'),1200);
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+
+// ── CONTROLES ────────────────────────────────────────────────
+function renderControles() {
+  const tb=document.getElementById('tb-controles');
+  if(!DB.controles.length){
+    tb.innerHTML='<tr><td colspan="7" style="color:var(--sub)">Sin controles.</td></tr>'; return;
+  }
+  tb.innerHTML=DB.controles.map(c=>{
+    const activo=c.activo===true||c.activo==='TRUE'||c.activo==='true';
+    const nP=DB.preguntas.filter(p=>p.controlId===c.id).length;
+    const nEst=estadisticas.porControl&&estadisticas.porControl[c.id]
+      ?estadisticas.porControl[c.id].estudiantes:'—';
+    return `<tr>
+      <td><strong>${c.nombre}</strong>${nEst!=='—'?`<br><span style="font-size:.7rem;color:var(--sub)">${nEst} rendiciones</span>`:''}</td>
+      <td style="font-size:.76rem">${c.cursosNombres||'—'}</td>
+      <td>${c.tiempoMinutos} min</td>
+      <td><span class="badge ${nP>0?'badge-ok':'badge-off'}">${nP}</span></td>
+      <td>${c.tieneImagen?'<span class="badge badge-sk">🖼 Sí</span>':'—'}</td>
+      <td>
+        <label class="tgl" onclick="toggleCtrl('${c.id}')">
+          <div class="tgl-t ${activo?'on':''}"><div class="tgl-k"></div></div>
+          <span>${activo?'Activo':'Inactivo'}</span>
+        </label>
+      </td>
+      <td>
+        <button class="btn btn-g btn-sm" onclick="editarCtrl('${c.id}')">Editar</button>
+        <button class="btn btn-b btn-sm" onclick="irPreguntas('${c.id}')">Preguntas</button>
+        <button class="btn btn-d btn-sm" onclick="eliminarCtrl('${c.id}')">Eliminar</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function abrirModalCtrl(id) {
+  document.getElementById('mct-id').value=id||'';
+  ['nombre','titulo','texto'].forEach(f=>document.getElementById('mct-'+f).value='');
+  document.getElementById('mct-tiempo').value=15;
+  document.getElementById('mct-forzar').value='true';
+  document.getElementById('mct-img-b64').value='';
+  document.getElementById('mct-img-preview').style.display='none';
+  document.getElementById('mct-img-file').value='';
+  document.getElementById('mct-msg').className='msg';
+  document.getElementById('mct-t').textContent=id?'Editar control':'Nuevo control';
+  const sel=document.getElementById('mct-cursos');
+  sel.innerHTML=DB.cursos.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
+  if(id){
+    const c=DB.controles.find(x=>x.id===id);
+    if(c){
+      document.getElementById('mct-nombre').value=c.nombre;
+      document.getElementById('mct-titulo').value=c.tituloLectura||'';
+      document.getElementById('mct-texto').value=c.textoLectura||'';
+      document.getElementById('mct-tiempo').value=c.tiempoMinutos;
+      document.getElementById('mct-forzar').value=(c.forzarEnvio===true||c.forzarEnvio==='TRUE'||c.forzarEnvio==='true')?'true':'false';
+      const codes=String(c.cursosNombres).split(',').map(s=>s.trim());
+      Array.from(sel.options).forEach(o=>o.selected=codes.includes(o.value));
+    }
+  }
+  abrir('modal-ctrl');
+}
+function editarCtrl(id){abrirModalCtrl(id);}
+
+function previewImg(input) {
+  const file=input.files[0]; if(!file)return;
+  if(file.size>600000){alert('La imagen es muy grande. Usa una imagen de menos de 600 KB.');input.value='';return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    document.getElementById('mct-img-b64').value=e.target.result;
+    const prev=document.getElementById('mct-img-preview');
+    prev.src=e.target.result; prev.style.display='block';
+  };
+  r.readAsDataURL(file);
+}
+
+async function guardarCtrl() {
+  const id    =document.getElementById('mct-id').value;
+  const nombre=document.getElementById('mct-nombre').value.trim();
+  const sel   =document.getElementById('mct-cursos');
+  const cursos=Array.from(sel.selectedOptions).map(o=>o.value).join(',');
+  const tiempo=document.getElementById('mct-tiempo').value;
+  const forzar=document.getElementById('mct-forzar').value==='true';
+  const titulo=document.getElementById('mct-titulo').value.trim();
+  const texto =document.getElementById('mct-texto').value.trim();
+  const img   =document.getElementById('mct-img-b64').value;
+  const msg   =document.getElementById('mct-msg');
+  if(!nombre){msg.textContent='Escribe el nombre.';msg.className='msg err';return;}
+  if(!cursos){msg.textContent='Selecciona al menos un curso.';msg.className='msg err';return;}
+  try {
+    const p={accion:'guardarControl',nombre,cursosNombres:cursos,
+      tiempoMinutos:parseInt(tiempo),forzarEnvio:forzar,
+      tituloLectura:titulo,textoLectura:texto,imagenBase64:img};
+    if(id)p.id=id;
+    const r=await api(p);
+    if(!r.ok)throw new Error(r.error);
+    cerrar('modal-ctrl'); await refrescar();
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+
+async function toggleCtrl(id) {
+  const c=DB.controles.find(x=>x.id===id);
+  if(c){c.activo=!(c.activo===true||c.activo==='TRUE'||c.activo==='true');renderControles();}
+  await api({accion:'toggleControl',id});
+  await cargarDashboard();
+}
+async function eliminarCtrl(id){
+  if(!confirm('¿Eliminar este control y sus preguntas?'))return;
+  await api({accion:'eliminarControl',id});
+  await refrescar();
+}
+
+// ── PREGUNTAS ────────────────────────────────────────────────
+function poblarSelects() {
+  const sp=document.getElementById('sel-ctrl-preg');
+  const prev=sp.value;
+  sp.innerHTML='<option value="">— Elige un control —</option>'+
+    DB.controles.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  sp.value=prev;
+
+  const sr=document.getElementById('sel-ctrl-res');
+  const prevR=sr.value;
+  sr.innerHTML='<option value="">— Todos —</option>'+
+    DB.controles.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');
+  sr.value=prevR;
+
+  const scr=document.getElementById('sel-curso-res');
+  const prevCR=scr.value;
+  scr.innerHTML='<option value="">— Todos —</option>'+
+    DB.cursos.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
+  scr.value=prevCR;
+
+  const scp=document.getElementById('sel-curso-prog');
+  const prevCP=scp.value;
+  scp.innerHTML='<option value="">— Selecciona curso —</option>'+
+    DB.cursos.map(c=>`<option value="${c.nombre}">${c.nombre}</option>`).join('');
+  scp.value=prevCP;
+}
+
+function irPreguntas(id){
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelector('[data-sec="preguntas"]').classList.add('active');
+  document.getElementById('sec-preguntas').classList.add('on');
+  document.getElementById('sel-ctrl-preg').value=id;
+  verPreguntas();
+}
+function verPreguntas(){
+  const id=document.getElementById('sel-ctrl-preg').value;
+  if(!id){document.getElementById('area-pregs').style.display='none';return;}
+  ctrlPreg=id;
+  document.getElementById('area-pregs').style.display='block';
+  renderPregs();
+}
+function renderPregs(){
+  const pregs=DB.preguntas.filter(p=>p.controlId===ctrlPreg).sort((a,b)=>Number(a.orden)-Number(b.orden));
+  const cont=document.getElementById('lista-pregs');
+  if(!pregs.length){cont.innerHTML='<p style="color:var(--sub);font-size:.86rem">Sin preguntas.</p>';return;}
+  cont.innerHTML=pregs.map((p,i)=>`
+    <div class="pi">
+      <div class="pi-hdr">
+        <div>
+          <span class="badge badge-sk">${p.habilidad||''}</span>
+          <span class="badge ${p.tipo==='alternativa'?'badge-ok':'badge-off'}" style="margin-left:.3rem">
+            ${p.tipo==='alternativa'?'Alt.':'V/F'}
+          </span>
+          <div class="pi-txt" style="margin-top:.3rem">${i+1}. ${p.textoPregunta}</div>
+          ${p.tipo==='alternativa'
+            ?`<div style="font-size:.73rem;color:var(--sub);margin-top:.25rem">A:${p.opcionA} B:${p.opcionB} C:${p.opcionC} D:${p.opcionD} — <strong>✓${p.respuestaCorrecta}</strong></div>`
+            :`<div style="font-size:.73rem;color:var(--sub);margin-top:.25rem">✓ ${p.respuestaCorrecta==='V'?'Verdadero':'Falso'}</div>`}
+        </div>
+        <div class="pi-acts">
+          <button class="btn btn-g btn-sm" onclick="editarPreg('${p.id}')">Editar</button>
+          <button class="btn btn-d btn-sm" onclick="eliminarPreg('${p.id}')">✕</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function abrirModalPreg(){
+  document.getElementById('mp-id').value='';
+  document.getElementById('mp-tipo').value='alternativa';
+  document.getElementById('mp-hab').value=DB.habilidades[0]||'';
+  document.getElementById('mp-texto').value='';
+  ['opA','opB','opC','opD'].forEach(k=>document.getElementById('mp-'+k).value='');
+  document.getElementById('mp-calt').value='A';
+  document.getElementById('mp-cvf').value='V';
+  document.getElementById('mp-msg').className='msg';
+  document.getElementById('mp-t').textContent='Nueva pregunta';
+  updFormPreg(); abrir('modal-preg');
+}
+function editarPreg(id){
+  const p=DB.preguntas.find(x=>x.id===id);if(!p)return;
+  document.getElementById('mp-id').value=id;
+  document.getElementById('mp-tipo').value=p.tipo;
+  document.getElementById('mp-hab').value=p.habilidad;
+  document.getElementById('mp-texto').value=p.textoPregunta;
+  ['opA','opB','opC','opD'].forEach(k=>document.getElementById('mp-'+k).value=p['opcion'+k.slice(2)]||'');
+  if(p.tipo==='alternativa')document.getElementById('mp-calt').value=p.respuestaCorrecta;
+  else document.getElementById('mp-cvf').value=p.respuestaCorrecta;
+  document.getElementById('mp-t').textContent='Editar pregunta';
+  document.getElementById('mp-msg').className='msg';
+  updFormPreg(); abrir('modal-preg');
+}
+function updFormPreg(){
+  const t=document.getElementById('mp-tipo').value;
+  document.getElementById('fp-alt').style.display=t==='alternativa'?'':'none';
+  document.getElementById('fp-vf').style.display =t!=='alternativa'?'':'none';
+}
+async function guardarPreg(){
+  const id   =document.getElementById('mp-id').value;
+  const tipo =document.getElementById('mp-tipo').value;
+  const hab  =document.getElementById('mp-hab').value;
+  const texto=document.getElementById('mp-texto').value.trim();
+  const msg  =document.getElementById('mp-msg');
+  if(!texto){msg.textContent='Escribe el enunciado.';msg.className='msg err';return;}
+  const correcta=tipo==='alternativa'?document.getElementById('mp-calt').value:document.getElementById('mp-cvf').value;
+  const nExist=DB.preguntas.filter(p=>p.controlId===ctrlPreg).length;
+  const payload={accion:'guardarPregunta',controlId:ctrlPreg,tipo,habilidad:hab,
+    textoPregunta:texto,respuestaCorrecta:correcta,orden:id?undefined:nExist+1};
+  if(tipo==='alternativa'){
+    payload.opcionA=document.getElementById('mp-opA').value.trim();
+    payload.opcionB=document.getElementById('mp-opB').value.trim();
+    payload.opcionC=document.getElementById('mp-opC').value.trim();
+    payload.opcionD=document.getElementById('mp-opD').value.trim();
+    if(!payload.opcionA||!payload.opcionB){msg.textContent='Escribe al menos A y B.';msg.className='msg err';return;}
+  }
+  if(id)payload.id=id;
+  try{
+    const r=await api(payload);
+    if(!r.ok)throw new Error(r.error);
+    if(id){const i=DB.preguntas.findIndex(p=>p.id===id);if(i>=0)DB.preguntas[i]={...DB.preguntas[i],...payload,id};}
+    else DB.preguntas.push({...payload,id:r.id||'new'+Date.now()});
+    cerrar('modal-preg');renderPregs();renderControles();
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+async function eliminarPreg(id){
+  if(!confirm('¿Eliminar esta pregunta?'))return;
+  await api({accion:'eliminarPregunta',id});
+  DB.preguntas=DB.preguntas.filter(p=>p.id!==id);
+  renderPregs();renderControles();
+}
+
+// ── IMPORT CSV ───────────────────────────────────────────────
+function abrirModalImport(){
+  document.getElementById('import-prev').style.display='none';
+  document.getElementById('f-csv').value='';
+  document.getElementById('import-msg').className='msg';
+  document.getElementById('btn-import-ok').disabled=true;
+  csvData=[];abrir('modal-import');
+}
+function dlPlantilla(){
+  const csv='tipo,habilidad,textoPregunta,opcionA,opcionB,opcionC,opcionD,respuestaCorrecta\n'+
+    'alternativa,Comprensión global,"¿Cuál es el tema?","La amistad","La guerra","El amor","La naturaleza",A\n'+
+    'verdadero_falso,Localizar información explícita,"El protagonista se llama Pedro",,,,, V';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='plantilla_preguntas.csv';a.click();
+}
+function parsearCSV(input){
+  const f=input.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    const headers=pLine(lines[0]);
+    csvData=[];
+    for(let i=1;i<lines.length;i++){
+      const vals=pLine(lines[i]);const obj={};
+      headers.forEach((h,j)=>obj[h.trim()]=(vals[j]||'').trim());
+      if(obj.textoPregunta)csvData.push(obj);
+    }
+    document.getElementById('import-prev').style.display='block';
+    document.getElementById('import-prev-t').textContent=`${csvData.length} preguntas`;
+    document.getElementById('tb-prev').innerHTML=csvData.map((p,i)=>
+      `<tr><td>${i+1}</td><td>${p.tipo}</td><td style="font-size:.7rem">${p.habilidad}</td><td>${(p.textoPregunta||'').substring(0,50)}…</td></tr>`
+    ).join('');
+    document.getElementById('btn-import-ok').disabled=csvData.length===0;
+  };
+  reader.readAsText(f,'UTF-8');
+}
+function pLine(l){const r=[];let c='',q=false;
+  for(let i=0;i<l.length;i++){if(l[i]==='"')q=!q;else if(l[i]===','&&!q){r.push(c);c='';}else c+=l[i];}
+  r.push(c);return r;}
+async function confirmarImport(){
+  const msg=document.getElementById('import-msg');
+  try{
+    const r=await api({accion:'importarPreguntas',controlId:ctrlPreg,preguntas:csvData});
+    if(!r.ok)throw new Error(r.error);
+    msg.textContent=`✓ ${r.importadas} importadas.`;msg.className='msg ok';
+    document.getElementById('btn-import-ok').disabled=true;
+    await cargarTodo();setTimeout(()=>cerrar('modal-import'),1200);
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+
+// ── BIBLIOTECA ───────────────────────────────────────────────
+function poblarGenerosBib(){
+  const g=DB.generos;
+  ['bib-genero','mf-genero'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel)return;
+    const prev=sel.value;
+    const base=id==='bib-genero'?'<option value="">Todos</option>':'';
+    sel.innerHTML=base+g.map(x=>`<option value="${x}">${x}</option>`).join('');
+    if(prev)sel.value=prev;
+  });
+}
+
+async function cargarBiblioteca(){
+  const r=await api({accion:'listarBiblioteca'});
+  bibData=r.fichas||[];
+  filtrarBib();
+}
+
+function filtrarBib(){
+  const search=(document.getElementById('bib-search').value||'').toLowerCase();
+  const genero=document.getElementById('bib-genero').value;
+  const dif   =document.getElementById('bib-dificultad').value;
+  bibFiltrada=bibData.filter(f=>{
+    const txt=(f.titulo+f.autor+f.notas).toLowerCase();
+    return (!search||txt.includes(search))&&(!genero||f.genero===genero)&&(!dif||f.dificultad===dif);
+  });
+  renderBib();
+}
+
+function renderBib(){
+  const grid=document.getElementById('bib-grid');
+  const empty=document.getElementById('bib-empty');
+  if(!bibFiltrada.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=bibFiltrada.map(f=>{
+    const res=f.resultadoGlobal!=null?semTag(f.resultadoGlobal):'Sin datos';
+    return `<div class="bib-card">
+      <div class="bib-card-header">
+        <div class="bib-card-titulo">${f.titulo||f.tituloLectura||'Sin título'}</div>
+        <div class="bib-card-meta">${f.autor||'Autor desconocido'}${f.anio?' · '+f.anio:''}</div>
+      </div>
+      <div class="bib-card-body">
+        ${f.genero?`<span class="bib-tag">📚 ${f.genero}</span>`:''}
+        ${f.dificultad?`<span class="bib-tag">📶 ${f.dificultad}</span>`:''}
+        ${f.fuente?`<span class="bib-tag">📖 ${f.fuente}</span>`:''}
+        ${f.notas?`<p style="font-size:.78rem;color:var(--sub);margin-top:.6rem">${f.notas.substring(0,120)}${f.notas.length>120?'…':''}</p>`:''}
+        <div style="margin-top:.6rem;font-size:.75rem;color:var(--sub)">
+          Usado en: <strong>${f.controlNombre}</strong>
+        </div>
+      </div>
+      <div class="bib-card-footer">
+        <span class="bib-resultado">Resultado: ${res}</span>
+        <button class="btn btn-g btn-sm" onclick="abrirFicha('${f.id}','${esc(f.controlId)}')">Editar ficha</button>
+        <button class="btn btn-p btn-sm" onclick="usarTexto('${esc(f.controlId)}')">Usar texto</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function abrirFicha(id,controlId){
+  const f=bibData.find(x=>x.id===id)||{};
+  document.getElementById('mf-id').value=id;
+  document.getElementById('mf-ctrl-id').value=controlId;
+  document.getElementById('mf-titulo').value=f.titulo||f.tituloLectura||'';
+  document.getElementById('mf-autor').value=f.autor||'';
+  document.getElementById('mf-anio').value=f.anio||'';
+  document.getElementById('mf-fuente').value=f.fuente||'';
+  document.getElementById('mf-genero').value=f.genero||'';
+  document.getElementById('mf-dificultad').value=f.dificultad||'Intermedio';
+  document.getElementById('mf-notas').value=f.notas||'';
+  document.getElementById('mf-msg').className='msg';
+  document.getElementById('mf-t').textContent='Ficha: '+(f.titulo||f.tituloLectura||'Texto');
+  abrir('modal-ficha');
+}
+async function guardarFicha(){
+  const msg=document.getElementById('mf-msg');
+  const payload={
+    accion:'guardarFicha',
+    id:document.getElementById('mf-id').value,
+    controlId:document.getElementById('mf-ctrl-id').value,
+    titulo:document.getElementById('mf-titulo').value.trim(),
+    autor:document.getElementById('mf-autor').value.trim(),
+    anio:document.getElementById('mf-anio').value.trim(),
+    fuente:document.getElementById('mf-fuente').value.trim(),
+    genero:document.getElementById('mf-genero').value,
+    dificultad:document.getElementById('mf-dificultad').value,
+    notas:document.getElementById('mf-notas').value.trim()
+  };
+  try{
+    const r=await api(payload);
+    if(!r.ok)throw new Error(r.error);
+    msg.textContent='✓ Ficha guardada.';msg.className='msg ok';
+    await cargarBiblioteca();
+    setTimeout(()=>cerrar('modal-ficha'),1200);
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+function usarTexto(controlId){
+  // Pre-rellena el modal de nuevo control con el texto de este
+  const c=DB.controles.find(x=>x.id===controlId);
+  if(!c){alert('Control no encontrado');return;}
+  abrirModalCtrl();
+  setTimeout(()=>{
+    document.getElementById('mct-titulo').value=c.tituloLectura||'';
+    document.getElementById('mct-texto').value=c.textoLectura||'';
+    document.getElementById('mct-t').textContent='Nuevo control (texto pre-cargado)';
+  },100);
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelector('[data-sec="controles"]').classList.add('active');
+  document.getElementById('sec-controles').classList.add('on');
+}
+
+function abrirModalGeneros(){
+  document.getElementById('generos-txt').value=DB.generos.join('\n');
+  document.getElementById('generos-msg').className='msg';
+  abrir('modal-generos');
+}
+async function guardarGeneros(){
+  const txt=document.getElementById('generos-txt').value;
+  const generos=txt.split('\n').map(s=>s.trim()).filter(Boolean);
+  const msg=document.getElementById('generos-msg');
+  try{
+    const r=await api({accion:'guardarGeneros',generos});
+    if(!r.ok)throw new Error(r.error);
+    DB.generos=generos;
+    poblarGenerosBib();
+    msg.textContent='✓ Géneros guardados.';msg.className='msg ok';
+    setTimeout(()=>cerrar('modal-generos'),1000);
+  }catch(e){msg.textContent=e.message;msg.className='msg err';}
+}
+
+// ── RESULTADOS ───────────────────────────────────────────────
+async function cargarResultados(){
+  const ctrlId     =document.getElementById('sel-ctrl-res').value;
+  const cursoNombre=document.getElementById('sel-curso-res').value;
+  const area       =document.getElementById('res-area');
+  const empty      =document.getElementById('res-empty');
+
+  area.innerHTML='<div class="loading-inline">Cargando…</div>';
+  area.style.display='block'; empty.style.display='none';
+
+  try{
+    const [rRes,rEst]=await Promise.all([
+      api({accion:'obtenerResultados',controlId:ctrlId,cursoNombre}),
+      api({accion:'obtenerEstadisticas'})
+    ]);
+    estadisticas=rEst;
+    resData=rRes.resultados||[];
+
+    if(!ctrlId&&!cursoNombre){
+      // Resumen general
+      renderResumenGeneral(resData,rEst);
+    }else{
+      // Detalle del control/curso
+      renderDetalleResultados(resData,rEst,ctrlId,cursoNombre);
+    }
+  }catch(e){area.innerHTML=`<p style="color:var(--rojo)">Error: ${e.message}</p>`;}
+}
+
+function renderResumenGeneral(rows,est){
+  const area=document.getElementById('res-area');
+  if(!rows.length){area.innerHTML='<p style="color:var(--sub)">Sin datos.</p>';return;}
+
+  const nEst=Object.keys(est.porEstudiante||{}).length;
+  const nCtrl=Object.keys(est.porControl||{}).length;
+  const prom=rows.length?Math.round(rows.filter(r=>r.esCorrecta==='CORRECTO').length/rows.length*100):0;
+
+  // Por habilidad global
+  const hab={};
+  rows.forEach(r=>{if(!hab[r.habilidad])hab[r.habilidad]={c:0,t:0};hab[r.habilidad].t++;if(r.esCorrecta==='CORRECTO')hab[r.habilidad].c++;});
+
+  area.innerHTML=`
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n">${nEst}</div><div class="stat-lbl">Estudiantes únicos</div></div>
+      <div class="stat-card"><div class="stat-n">${nCtrl}</div><div class="stat-lbl">Controles con datos</div></div>
+      <div class="stat-card"><div class="stat-n">${semTag(prom)}</div><div class="stat-lbl">Promedio global</div></div>
+      <div class="stat-card"><div class="stat-n">${rows.length}</div><div class="stat-lbl">Respuestas totales</div></div>
+    </div>
+    <div class="card">
+      <div class="card-t">Promedio por habilidad (todos los controles)</div>
+      ${Object.entries(hab).map(([h,v])=>{const p=Math.round(v.c/v.t*100);return`
+        <div style="margin-bottom:.65rem">
+          <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.2rem">
+            <span>${h}</span>${semTag(p)}</div>
+          <div style="height:7px;background:var(--gris2);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${p}%;background:var(--azul);border-radius:3px"></div>
+          </div>
+        </div>`;}).join('')}
+    </div>`;
+}
+
+function renderDetalleResultados(rows,est,ctrlId,cursoNombre){
+  const area=document.getElementById('res-area');
+  if(!rows.length){area.innerHTML='<p style="color:var(--sub)">Sin resultados para este filtro.</p>';return;}
+
+  // Cuántos rindieron
+  const ctrl=DB.controles.find(c=>c.id===ctrlId);
+  const nRindieron=ctrlId&&est.porControl&&est.porControl[ctrlId]?est.porControl[ctrlId].estudiantes:'—';
+
+  // Agrupar por alumno
+  const alumnos={};
+  rows.forEach(r=>{
+    const k=r.nombre+'|'+r.apellido+'|'+r.cursoNombre;
+    if(!alumnos[k])alumnos[k]={nombre:r.nombre,apellido:r.apellido,cursoNombre:r.cursoNombre,controlNombre:r.controlNombre,c:0,t:0,tiempo:r.tiempoSegundos};
+    alumnos[k].t++;if(r.esCorrecta==='CORRECTO')alumnos[k].c++;
+  });
+  const alArr=Object.values(alumnos);
+  const prom=alArr.length?Math.round(alArr.reduce((s,a)=>s+(a.c/a.t*100),0)/alArr.length):0;
+
+  // Por habilidad
+  const hab={};
+  rows.forEach(r=>{if(!hab[r.habilidad])hab[r.habilidad]={c:0,t:0};hab[r.habilidad].t++;if(r.esCorrecta==='CORRECTO')hab[r.habilidad].c++;});
+
+  area.innerHTML=`
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-n">${nRindieron}</div><div class="stat-lbl">Estudiantes rindieron</div></div>
+      <div class="stat-card"><div class="stat-n">${semTag(prom)}</div><div class="stat-lbl">Promedio</div></div>
+      <div class="stat-card"><div class="stat-n">${rows.length}</div><div class="stat-lbl">Respuestas</div></div>
+    </div>
+    <div class="card">
+      <div class="card-t">
+        <span>Por habilidad</span>
+        <div class="view-toggle">
+          <button class="active" onclick="setResView('barras',this)">Gráfico</button>
+          <button onclick="setResView('tabla-hab',this)">Tabla</button>
+        </div>
+      </div>
+      <div id="res-barras">
+        ${Object.entries(hab).map(([h,v])=>{const p=Math.round(v.c/v.t*100);return`
+          <div style="margin-bottom:.65rem">
+            <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:.22rem">
+              <span>${h}</span>${semTag(p)}
+            </div>
+            <div style="height:8px;background:var(--gris2);border-radius:4px;overflow:hidden">
+              <div style="height:100%;width:${p}%;background:var(--azul);border-radius:4px"></div>
+            </div>
+          </div>`;}).join('')}
+      </div>
+      <div id="res-tabla-hab" style="display:none">
+        <table><thead><tr><th>Habilidad</th><th>Correctas</th><th>Total</th><th>%</th></tr></thead>
+        <tbody>${Object.entries(hab).map(([h,v])=>{const p=Math.round(v.c/v.t*100);return`<tr><td>${h}</td><td>${v.c}</td><td>${v.t}</td><td>${semTag(p)}</td></tr>`;}).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">
+        <span>Detalle por estudiante</span>
+        <div class="view-toggle">
+          <button class="active" onclick="setResView('tabla-est',this)">Tabla</button>
+        </div>
+      </div>
+      <div class="tw">
+        <table><thead><tr><th>Alumno</th><th>Curso</th><th>Correctas</th><th>Total</th><th>Logro</th><th>Controles rendidos</th><th>Tiempo</th></tr></thead>
+        <tbody>${alArr.map(a=>{
+          const pct=Math.round(a.c/a.t*100);
+          const k=a.nombre+'|'+a.apellido+'|'+a.cursoNombre;
+          const nCtrl=(est.porEstudiante||{})[k]||0;
+          const seg=parseInt(a.tiempo)||0;
+          const t=seg?`${Math.floor(seg/60)}m ${seg%60}s`:'—';
+          return`<tr><td><strong>${a.apellido}, ${a.nombre}</strong></td><td>${a.cursoNombre}</td><td>${a.c}</td><td>${a.t}</td><td>${semTag(pct)}</td><td><span class="badge badge-ok">${nCtrl}</span></td><td>${t}</td></tr>`;
+        }).join('')}</tbody></table>
+      </div>
+    </div>`;
+}
+
+function setResView(id,btn){
+  const card=btn.closest('.card');
+  card.querySelectorAll('[id^="res-"]').forEach(el=>el.style.display='none');
+  const t=card.querySelector('#res-'+id);if(t)t.style.display='';
+  card.querySelectorAll('.view-toggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── EXPORTAR EXCEL ───────────────────────────────────────────
+function exportarExcel(){
+  if(!resData.length){alert('Primero carga resultados.');return;}
+  const headers=['Fecha','Nombre','Apellido','Curso','Control','Pregunta','Habilidad','Tipo','Respuesta Estudiante','Respuesta Correcta','Resultado','Tiempo (s)'];
+  const rows=resData.map(r=>[r.timestamp,r.nombre,r.apellido,r.cursoNombre,r.controlNombre,r.preguntaTexto,r.habilidad,r.tipoRespuesta,r.respuestaEstudiante,r.respuestaCorrecta,r.esCorrecta,r.tiempoSegundos]);
+  const csv=[headers,...rows].map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const bom='\uFEFF';
+  const blob=new Blob([bom+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`resultados_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── PROGRESIÓN ───────────────────────────────────────────────
+function toggleProg(modo){
+  progMode=modo;
+  document.getElementById('tog-curso').classList.toggle('active',modo==='curso');
+  document.getElementById('tog-est').classList.toggle('active',modo==='est');
+  document.getElementById('sel-est-prog').style.display=modo==='est'?'':'none';
+  document.getElementById('vista-curso').style.display=modo==='curso'?'':'none';
+  document.getElementById('vista-est').style.display=modo==='est'?'':'none';
+  cargarProgresion();
+}
+
+function onCursoProgChange(){
+  // Limpiar selector de estudiantes
+  document.getElementById('sel-est-prog').innerHTML='<option value="">— Selecciona estudiante —</option>';
+  cargarProgresion();
+}
+
+async function cargarProgresion(){
+  const cursoNombre=document.getElementById('sel-curso-prog').value;
+  const empty=document.getElementById('prog-empty');
+  if(!cursoNombre){empty.style.display='block';return;}
+  empty.style.display='none';
+
+  if(progMode==='curso'){
+    await progCurso(cursoNombre);
+  }else{
+    const est=document.getElementById('sel-est-prog').value;
+    if(est)await progEst(cursoNombre,est);
+    else{
+      // Poblar selector de estudiantes filtrado por este curso
+      const r=await api({accion:'obtenerProgresion',cursoNombre});
+      if(r.ok&&r.estudiantesCurso){
+        const sel=document.getElementById('sel-est-prog');
+        sel.innerHTML='<option value="">— Selecciona estudiante —</option>'+
+          r.estudiantesCurso.map(k=>{const[n,a]=k.split('|');return`<option value="${k}">${a}, ${n}</option>`;}).join('');
+      }
+    }
+  }
+}
+
+async function progCurso(cursoNombre){
+  const r=await api({accion:'obtenerProgresion',cursoNombre});
+  if(!r.ok||!r.progresion.length){
+    document.getElementById('prog-empty').textContent='Sin datos para este curso.';
+    document.getElementById('prog-empty').style.display='block';return;
+  }
+  lastProgData={type:'curso',data:r.progresion,cursoNombre};
+  renderProgCurso(r.progresion,cursoNombre);
+}
+
+function renderProgCurso(prog,cursoNombre){
+  const meta=parseInt(document.getElementById('meta-pct').value)||60;
+  const labels=prog.map(p=>p.controlNombre);
+  const colors=['#00447a','#c0392b','#27ae60','#e67e22'];
+  const datasets=DB.habilidades.map((h,i)=>({
+    label:h,data:prog.map(p=>p.habilidades[h]||0),
+    borderColor:colors[i%colors.length],backgroundColor:colors[i%colors.length]+'20',
+    tension:.3,fill:false,pointRadius:5,borderWidth:2
+  }));
+  datasets.push({label:'Global',data:prog.map(p=>p.global),borderColor:'#2980b9',backgroundColor:'transparent',borderDash:[5,5],tension:.3,fill:false,pointRadius:4,borderWidth:2});
+  datasets.push({label:`Meta (${meta}%)`,data:prog.map(()=>meta),borderColor:'#83b81a',backgroundColor:'transparent',borderDash:[3,3],pointRadius:0,borderWidth:1.5});
+
+  if(chartCurso)chartCurso.destroy();
+  if(viewCurso==='chart'){
+    const ctx=document.getElementById('chart-curso').getContext('2d');
+    chartCurso=new Chart(ctx,{type:'line',data:{labels,datasets},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}},
+        scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#f0f0f0'}},
+                x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  }else{
+    // Tabla
+    document.getElementById('vcurso-tabla').innerHTML=`
+      <table><thead><tr><th>Control</th>${DB.habilidades.map(h=>`<th>${h.substring(0,18)}…</th>`).join('')}<th>Global</th></tr></thead>
+      <tbody>${prog.map(p=>`<tr><td>${p.controlNombre}</td>${DB.habilidades.map(h=>`<td>${semTag(p.habilidades[h]||0)}</td>`).join('')}<td>${semTag(p.global)}</td></tr>`).join('')}</tbody>
+      </table>`;
+  }
+
+  // Participación
+  const ctrlStats=estadisticas.porCurso&&estadisticas.porCurso[cursoNombre];
+  if(ctrlStats){
+    const items=prog.map(p=>({nombre:p.controlNombre,n:ctrlStats[p.controlId]||0}));
+    const maxN=Math.max(...items.map(i=>i.n),1);
+    document.getElementById('participacion-curso').innerHTML=items.map(i=>`
+      <div class="rank-item">
+        <span style="min-width:180px;font-size:.82rem;font-weight:500">${i.nombre}</span>
+        <div class="rank-bar-w"><div class="rank-bar"><div class="rank-bar-f" style="width:${i.n/maxN*100}%"></div></div></div>
+        <span style="font-size:.82rem;font-weight:600;min-width:80px;text-align:right">${i.n} estudiantes</span>
+      </div>`).join('');
+  }
+}
+
+async function progEst(cursoNombre,nombreCompleto){
+  const r=await api({accion:'obtenerProgresion',cursoNombre,nombreCompleto});
+  if(!r.ok||!r.progresion.length){
+    document.getElementById('ficha-alumno').innerHTML='<p style="color:var(--sub)">Este estudiante no tiene datos.</p>';return;
+  }
+  lastProgData={type:'est',data:r,cursoNombre,nombreCompleto};
+  const prog=r.progresion;
+  const comp=r.comparativa||{};
+  const[nombre,apellido]=nombreCompleto.split('|');
+  const key=nombre+'|'+apellido+'|'+cursoNombre;
+  const nCtrl=(estadisticas.porEstudiante||{})[key]||prog.length;
+  const prom=Math.round(prog.reduce((s,p)=>s+p.global,0)/prog.length);
+  const ult=prog[prog.length-1];
+
+  document.getElementById('ficha-alumno').innerHTML=`
+    <div class="alumno-ficha">
+      <div class="alumno-hdr">
+        <div class="alumno-av">${apellido[0]}${nombre[0]}</div>
+        <div class="alumno-inf">
+          <h3>${apellido}, ${nombre}</h3>
+          <p>${cursoNombre} · ${nCtrl} control${nCtrl!==1?'es':''} rendido${nCtrl!==1?'s':''}</p>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div style="font-family:'Lora',serif;font-size:2rem;color:var(--azul);line-height:1">${prom}%</div>
+          <div style="font-size:.7rem;color:var(--sub)">Promedio</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem">
+        <div class="stat-card"><div class="stat-n">${nCtrl}</div><div class="stat-lbl">Controles</div></div>
+        <div class="stat-card"><div class="stat-n">${ult.global}%</div><div class="stat-lbl">Último</div></div>
+        <div class="stat-card"><div class="stat-n">${prom}%</div><div class="stat-lbl">Promedio</div></div>
+      </div>
+    </div>`;
+
+  const meta=parseInt(document.getElementById('meta-pct').value)||60;
+  const labels=prog.map(p=>p.controlNombre);
+  const dsEst={label:'Estudiante',data:prog.map(p=>p.global),borderColor:VarAzul(),backgroundColor:VarAzul()+'25',tension:.3,fill:true,pointRadius:6,borderWidth:2.5};
+  const dsCurso={label:'Promedio curso',data:prog.map(p=>comp[p.controlId]||null),borderColor:'#e67e22',backgroundColor:'transparent',borderDash:[5,4],tension:.3,fill:false,pointRadius:4,borderWidth:2};
+  const dsMeta={label:`Meta (${meta}%)`,data:prog.map(()=>meta),borderColor:'#83b81a',backgroundColor:'transparent',borderDash:[3,3],pointRadius:0,borderWidth:1.5};
+
+  if(chartEst)chartEst.destroy();
+  if(viewEst==='chart'){
+    const ctx=document.getElementById('chart-est').getContext('2d');
+    chartEst=new Chart(ctx,{type:'line',data:{labels,datasets:[dsEst,dsCurso,dsMeta]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:12}}},
+        scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%',font:{size:10}},grid:{color:'#f0f0f0'}},
+                x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+  }else{
+    document.getElementById('vest-tabla').innerHTML=`
+      <table><thead><tr><th>Control</th><th>Estudiante</th><th>Promedio curso</th></tr></thead>
+      <tbody>${prog.map(p=>`<tr><td>${p.controlNombre}</td><td>${semTag(p.global)}</td><td>${comp[p.controlId]!=null?semTag(comp[p.controlId]):'—'}</td></tr>`).join('')}</tbody>
+      </table>`;
+  }
+
+  // Semáforo habilidades
+  const antHabs=prog.length>=2?prog[prog.length-2].habilidades:{};
+  document.getElementById('hab-grid-est').innerHTML=DB.habilidades.map(h=>{
+    const v=ult.habilidades[h]||0;
+    const prev=antHabs[h];
+    const sem=v>=70?'sem-v':v>=50?'sem-a':'sem-r';
+    let trend='';
+    if(prev!==undefined){const d=v-prev;trend=d>0?`<span class="hab-trend trend-u">▲ +${d}% vs anterior</span>`:d<0?`<span class="hab-trend trend-d">▼ ${d}% vs anterior</span>`:`<span class="hab-trend trend-e">= Sin cambio</span>`;}
+    return`<div class="hab-card ${sem}">
+      <div class="hab-name">${h}</div>
+      <div class="hab-pct">${v}%</div>
+      ${trend}
+    </div>`;
+  }).join('');
+}
+
+function setViewCurso(v,btn){
+  viewCurso=v;
+  document.getElementById('vcurso-chart').style.display=v==='chart'?'':'none';
+  document.getElementById('vcurso-tabla').style.display=v==='tabla'?'':'none';
+  btn.closest('.view-toggle').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(lastProgData&&lastProgData.type==='curso')renderProgCurso(lastProgData.data,lastProgData.cursoNombre);
+}
+function setViewEst(v,btn){
+  viewEst=v;
+  document.getElementById('vest-chart').style.display=v==='chart'?'':'none';
+  document.getElementById('vest-tabla').style.display=v==='tabla'?'':'none';
+  btn.closest('.view-toggle').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(lastProgData&&lastProgData.type==='est')progEst(lastProgData.cursoNombre,lastProgData.nombreCompleto);
+}
+
+function rehacerGraficos(){
+  if(!lastProgData)return;
+  if(lastProgData.type==='curso')renderProgCurso(lastProgData.data,lastProgData.cursoNombre);
+  else progEst(lastProgData.cursoNombre,lastProgData.nombreCompleto);
+}
+
+// ── ACCESIBILIDAD ────────────────────────────────────────────
+function toggleHC(){
+  document.body.classList.toggle('hc');
+  localStorage.setItem('hc',document.body.classList.contains('hc')?'1':'0');
+}
+if(localStorage.getItem('hc')==='1')document.body.classList.add('hc');
+
+// ── MODALES ──────────────────────────────────────────────────
+function abrir(id){document.getElementById(id).classList.add('open');}
+function cerrar(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});
+});
+
+// ── LOADING ──────────────────────────────────────────────────
+function gl(on,txt='Cargando…'){
+  document.getElementById('gl-loading').classList.toggle('on',on);
+  document.getElementById('gl-txt').textContent=txt;
+}
+
+// ── API ──────────────────────────────────────────────────────
+async function api(payload){
+  const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(payload)});
+  return r.json();
+}
+
+function esc(s){return String(s).replace(/['"&<>]/g,c=>({'\'':'&#39;','"':'&quot;','&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function VarAzul(){return getComputedStyle(document.documentElement).getPropertyValue('--azul').trim()||'#00447a';}
+</script>
+</body>
+</html>
